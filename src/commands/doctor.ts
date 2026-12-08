@@ -1,8 +1,12 @@
 import * as path from 'node:path';
+import { detectConflicts } from '../core/conflicts.js';
 import { discoverConfigs } from '../core/discovery.js';
+import { detectDrift } from '../core/drift.js';
+import { computeScorecard } from '../core/scoring.js';
+import { scanSecurity } from '../core/security.js';
 import { auditTokens, DEFAULT_CONTEXT_WINDOW } from '../core/tokens.js';
-import type { DoctorReport, DoctorWarning } from '../types.js';
-import { createStyler, formatTokens, renderBar, shouldUseColor } from '../utils/ansi.js';
+import type { DoctorReport, DoctorWarning, Grade } from '../types.js';
+import { createStyler, formatTokens, renderBar, shouldUseColor, type Styler } from '../utils/ansi.js';
 
 export const CLI_VERSION = '0.1.0';
 
@@ -27,6 +31,17 @@ export async function runDoctor(options?: DoctorOptions): Promise<DoctorReport> 
 
   const { summary, mcpErrors } = auditTokens(discovery, { contextWindow });
   const mcpConfigParseErrors = [...discovery.mcpConfigParseErrors, ...mcpErrors];
+
+  const drift = await detectDrift(discovery);
+  const conflicts = detectConflicts(discovery);
+  const security = scanSecurity(discovery, summary.mcpServers);
+  const { score, grade, topFixes } = computeScorecard({
+    tokens: summary,
+    drift,
+    conflicts,
+    security,
+    mcpParseErrors: mcpConfigParseErrors,
+  });
 
   const warnings: DoctorWarning[] = [];
 
@@ -79,11 +94,28 @@ export async function runDoctor(options?: DoctorOptions): Promise<DoctorReport> 
     targetDir,
     scannedUserConfig: includeUserConfig,
     durationMs,
+    grade,
+    score,
     discoveredCount: discovery.files.length,
     mcpConfigParseErrors,
     tokens: summary,
+    drift,
+    conflicts,
+    security,
+    topFixes,
     warnings,
   };
+}
+
+function colorizeGrade(c: Styler, grade: Grade, score: number): string {
+  const label = `Grade ${grade} (${score}/100)`;
+  if (grade === 'A' || grade === 'B') {
+    return c.bold(c.green(label));
+  }
+  if (grade === 'C') {
+    return c.bold(c.yellow(label));
+  }
+  return c.bold(c.red(label));
 }
 
 export function formatDoctorReport(
@@ -96,7 +128,7 @@ export function formatDoctorReport(
 
   const lines: string[] = [];
   lines.push(
-    `${c.bold(c.cyan(`stackx doctor v${report.version}`))} ${c.dim(`(${report.durationMs}ms)`)}`,
+    `${c.bold(c.cyan(`stackx doctor v${report.version}`))}  ${colorizeGrade(c, report.grade, report.score)}  ${c.dim(`(${report.durationMs}ms)`)}`,
   );
   lines.push(
     `${c.dim('Target:')} ${report.targetDir}  ${c.dim('Scope:')} ${
@@ -161,10 +193,41 @@ export function formatDoctorReport(
     lines.push('');
   }
 
-  lines.push(c.bold(`Findings (${report.warnings.length})`));
-  if (report.warnings.length === 0) {
-    lines.push(`  ${c.green('✓')} No issues found.`);
+  lines.push(c.bold(`Rule Drift (${report.drift.length})`));
+  if (report.drift.length === 0) {
+    lines.push(`  ${c.green('✓')} No stale paths, scripts, or packages detected.`);
   } else {
+    for (const d of report.drift) {
+      lines.push(`  ${c.yellow('[WARN]')} ${c.dim(`${d.file}:${d.line}`)} ${d.message}`);
+    }
+  }
+  lines.push('');
+
+  lines.push(c.bold(`Conflicts & Duplicates (${report.conflicts.length})`));
+  if (report.conflicts.length === 0) {
+    lines.push(`  ${c.green('✓')} No conflicting directives or duplicate rule blocks.`);
+  } else {
+    for (const cf of report.conflicts) {
+      const locs = cf.occurrences.map((o) => `${o.file}:${o.line} (${o.detail})`).join(', ');
+      lines.push(`  ${c.yellow('[WARN]')} ${cf.message}`);
+      lines.push(`         ${c.dim(locs)}`);
+    }
+  }
+  lines.push('');
+
+  lines.push(c.bold(`Security (${report.security.length})`));
+  if (report.security.length === 0) {
+    lines.push(`  ${c.green('✓')} No hardcoded secrets, unpinned npx MCPs, or prompt-injection patterns.`);
+  } else {
+    for (const sec of report.security) {
+      const badge = sec.severity === 'error' ? c.red('[ERROR]') : c.yellow('[WARN]');
+      lines.push(`  ${badge} ${c.dim(`${sec.file}:${sec.line}`)} ${sec.message}`);
+    }
+  }
+  lines.push('');
+
+  if (report.warnings.length > 0) {
+    lines.push(c.bold(`Audit Notices (${report.warnings.length})`));
     for (const w of report.warnings) {
       const badge =
         w.severity === 'error'
@@ -174,7 +237,29 @@ export function formatDoctorReport(
             : c.cyan('[INFO]');
       lines.push(`  ${badge} ${w.message}`);
     }
+    lines.push('');
   }
+
+  if (report.topFixes.length > 0) {
+    lines.push(c.bold('Top Fixes'));
+    report.topFixes.forEach((fix, index) => {
+      const prio =
+        fix.priority === 'critical'
+          ? c.red(`[${fix.priority}]`)
+          : fix.priority === 'high'
+            ? c.yellow(`[${fix.priority}]`)
+            : c.cyan(`[${fix.priority}]`);
+      const savings =
+        fix.estimatedTokenSavings && fix.estimatedTokenSavings > 0
+          ? ` ${c.green(`(~${formatTokens(fix.estimatedTokenSavings)} tokens saved)`)}`
+          : '';
+      lines.push(`  ${index + 1}. ${prio} ${c.bold(fix.title)}${savings}`);
+      lines.push(`     ${c.dim(fix.detail)}`);
+    });
+    lines.push('');
+  }
+
+  lines.push(c.dim('stackxapp.com — local-first AI stack doctor (zero telemetry)'));
 
   return lines.join('\n');
 }
