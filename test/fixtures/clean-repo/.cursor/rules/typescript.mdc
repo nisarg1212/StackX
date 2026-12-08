@@ -1,0 +1,11 @@
+---
+description: TypeScript coding conventions for source files
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: false
+---
+
+# TypeScript Rules
+
+- Enable strict mode and avoid `any` in public interfaces.
+- Use `node:` protocol for built-in Node modules.
+- Prefer `unknown` over `any` when catching errors.

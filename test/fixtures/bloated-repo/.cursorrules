@@ -1,0 +1,48 @@
+# Legacy Cursor Rules (Bloated & Drifted Fixture)
+
+## Package Manager & Workflow
+Always run `yarn install` before starting development and use `npm run migrate:legacy` to initialize the local database schema.
+Never edit `src/legacy/auth.ts` without updating the session middleware tests.
+
+## Duplicate Architecture Rules
+- Every HTTP route handler must validate request payloads, normalize error responses into `{ error: { code, message, requestId } }`, log structured JSON events with correlation IDs, and enforce strict rate limits on unauthenticated endpoints.
+- Never return raw database errors to API consumers; map constraint violations to HTTP 409 and missing records to HTTP 404 with deterministic error codes.
+- All background jobs must be idempotent, support exponential backoff with jitter, and emit metrics for queue depth, processing latency, and dead-letter counts.
+
+## Extended Engineering Guidelines (Verbose Copy-Pasted Playbook)
+
+### 1. API Design & Versioning Standards
+Every REST endpoint exposed by the backend must follow strict resource-oriented URL conventions using plural nouns, lowercase kebab-case path segments, and explicit `/api/v1/` prefixes. Query parameters for pagination must standardize on `limit` (capped at 100) and `cursor` (opaque base64url token). Sorting parameters must be validated against an explicit allowlist per resource to prevent arbitrary column injection or unindexed full-table scans. Response envelopes for collection endpoints must include `items`, `nextCursor`, and `totalEstimate` fields. Response envelopes for single-resource endpoints must return the resource object directly at the top level without redundant wrapper keys. Content-Type headers must always be `application/json; charset=utf-8` for JSON payloads, and `204 No Content` responses must never include a response body.
+
+### 2. Authentication, Sessions & Authorization Checks
+All protected routes must verify bearer tokens or session cookies through the centralized authentication middleware before entering business logic. Role-based access control checks must evaluate both organization membership and resource-level ownership rather than relying solely on client-supplied tenant identifiers. Administrative endpoints require an explicit audit log entry containing actor ID, target resource ID, action verb, timestamp in UTC ISO-8601 format, and IP address. Temporary developer bypass flags are strictly forbidden in production builds. For local fixture testing only, an old placeholder token `ghp_stackxFixture000000000000` was left in documentation and must be flagged by security scanners.
+
+### 3. Database Access, Migrations & Transactions
+All schema changes must be authored as forward-only SQL migrations with corresponding rollback notes in comments. Never execute ad-hoc DDL statements inside application request handlers. Multi-step writes that touch more than one table must execute inside an explicit database transaction with appropriate isolation level (`READ COMMITTED` by default, `SERIALIZABLE` for financial ledger updates). Connection pools must configure idle timeouts, max lifetime, and statement timeouts to prevent runaway queries from exhausting database connections during traffic spikes. Avoid N+1 query patterns by batching lookups with `WHERE id = ANY($1)` or explicit joins, and always inspect query plans with `EXPLAIN ANALYZE` for endpoints serving list views.
+
+### 4. Error Handling, Logging & Observability
+Use structured logging throughout all services, attaching `service`, `env`, `version`, `requestId`, and `userId` (when authenticated) to every log line. Never log raw passwords, authorization headers, session cookies, credit card numbers, or personally identifiable information such as full email addresses or phone numbers in plaintext. Unhandled promise rejections and uncaught exceptions must be captured by the global process boundary, flushed to the telemetry sink, and trigger a graceful shutdown of the HTTP server before exiting with a non-zero status code. Health check endpoints (`/health` and `/ready`) must remain lightweight and avoid expensive downstream checks on every liveness probe.
+
+### 5. Frontend Integration & State Management
+Client applications consuming these APIs must treat server responses as untrusted and validate shapes at the boundary. Optimistic UI updates must always define a deterministic rollback handler when mutations fail. Loading skeletons should match the final layout geometry to avoid cumulative layout shift. All interactive controls must expose accessible names, keyboard navigation, and visible focus indicators. Form submissions must disable duplicate triggers while in flight and surface field-level validation errors inline beside the offending input.
+
+### 6. Testing, CI/CD & Release Hygiene
+Unit tests must remain isolated from external network calls, clocks, and filesystem side effects unless explicitly marked as integration tests. Integration tests should run against ephemeral containers or isolated temporary directories that are cleaned up after execution. Pull requests must pass typechecking, linting, unit tests, and build verification before merging to main. Feature flags should guard incomplete user-facing capabilities so main remains continuously deployable. Avoid leaving commented-out dead code, unused imports, or speculative abstractions that have only a single caller. Keep commit messages concise and focused on the intent of the change rather than listing every edited file.
+
+### 7. Performance, Caching & Rate Limiting
+Cache-Control headers must be explicitly set on all static assets and cacheable read endpoints. Expensive aggregations should be precomputed or cached with bounded TTLs and explicit cache-key versioning so schema changes do not serve stale payloads. Rate limiting must distinguish between authenticated user buckets and anonymous IP buckets, returning standard `Retry-After` and `X-RateLimit-Remaining` headers when thresholds are exceeded. Large file uploads and exports must stream data rather than buffering entire payloads into memory. Compression middleware should only compress responses above 1KB and skip already-compressed binary formats.
+
+### 8. Incident Response & Runbook Checklist
+When latency spikes or 5xx error rates exceed SLO thresholds, first inspect recent deployments, database connection saturation, and downstream dependency health. Capture thread dumps or heap snapshots before restarting unhealthy instances when investigating memory leaks. Document post-incident timelines objectively with root causes, contributing factors, detection gaps, and concrete follow-up action items assigned to owners with target dates.
+
+### 9. Dependency Management & Supply Chain Security
+Never introduce new runtime dependencies without verifying maintenance activity, license compatibility (MIT, Apache-2.0, BSD-3-Clause, or ISC), bundle size impact, and transitive dependency count. Lockfiles must always be committed and kept synchronized with `package.json`. Automated dependency update pull requests must pass the full test suite and security audit before merging. Avoid dynamic `require()` calls or unpinned `npx` invocations in scripts and CI workflows. All third-party webhooks must verify HMAC signatures using constant-time comparison before parsing JSON payloads.
+
+### 10. Internationalization, Accessibility & Design Tokens
+All user-facing copy in web interfaces must be externalized into typed translation dictionaries rather than hardcoded inline in JSX templates. Date, time, and currency formatting must respect the user's locale and timezone preferences via standard `Intl` APIs. Color contrast ratios must satisfy WCAG 2.1 AA requirements across both light and dark themes. Never rely solely on color to communicate validation errors or status changes; pair color cues with icons and descriptive text labels. Interactive dialogs must trap keyboard focus while open and restore focus to the triggering element on close.
+
+### 11. Background Workers, Queues & Idempotency
+Every asynchronous job handler must accept a deterministic idempotency key and check whether the work has already been completed before mutating external state or sending notifications. Long-running batch jobs must process records in bounded chunks, checkpoint progress periodically, and respect graceful shutdown signals (`SIGTERM` and `SIGINT`) by finishing the active item before exiting. Dead-letter queues must alert on-call engineers when message age exceeds fifteen minutes, and replay tooling must support dry-run validation before re-enqueueing failed payloads.
+
+### 12. Feature Flags, Rollouts & Deprecation Policy
+New user-facing capabilities must ship behind typed feature flags with explicit default values and owner metadata. Stale feature flags that have been at 100% rollout for more than thirty days must be removed in a dedicated cleanup pull request. Public API endpoints slated for deprecation must emit `Deprecation` and `Sunset` response headers at least sixty days prior to removal, accompanied by migration guides and automated client warnings in SDK releases.

@@ -1,0 +1,11 @@
+---
+description: API route conventions
+globs: ["src/api/**/*.ts"]
+alwaysApply: false
+---
+
+# API Route Rules
+
+- Validate query parameters and request bodies before calling domain services.
+- Return `400 Bad Request` for malformed JSON payloads.
+- Include `X-Request-Id` on every response.

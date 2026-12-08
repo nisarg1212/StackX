@@ -1,0 +1,33 @@
+{
+  "name": "stackx",
+  "version": "0.1.0",
+  "description": "Audit, fix, and sync your AI coding configs (Cursor, Claude Code, Codex) locally.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.3.0"
+  },
+  "bin": {
+    "stackx": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "gpt-tokenizer": "^4.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.0"
+  }
+}

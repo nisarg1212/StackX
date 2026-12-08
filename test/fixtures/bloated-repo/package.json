@@ -1,0 +1,13 @@
+{
+  "name": "bloated-fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node src/app.ts",
+    "build": "tsc",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

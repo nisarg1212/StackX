@@ -1,0 +1,13 @@
+---
+description: Always-on style rules that add unnecessary startup overhead
+alwaysApply: true
+---
+
+# Always-On Style Rules
+
+- Use 2 spaces for indentation across TypeScript, JSON, and Markdown files.
+- Prefer `const` over `let` whenever variables are not reassigned.
+- Sort imports alphabetically with external packages before relative imports.
+- Avoid default exports in utility modules so refactoring stays predictable.
+- Keep line lengths under 100 characters where practical.
+- Write descriptive error messages that include the failing operation and context.
