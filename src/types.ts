@@ -148,3 +148,69 @@ export interface DoctorReport {
   topFixes: TopFix[];
   warnings: DoctorWarning[];
 }
+
+export interface PlannedFileEdit {
+  relativePath: string;
+  absolutePath: string;
+  action: 'create' | 'update';
+  summary: string;
+  before: string;
+  after: string;
+  diffLines: string[];
+}
+
+export interface FixPlan {
+  targetDir: string;
+  edits: PlannedFileEdit[];
+  extractedSecretsCount: number;
+  removedDuplicateBlocksCount: number;
+  envVarsAdded: string[];
+}
+
+export interface SyncFileAction {
+  relativePath: string;
+  absolutePath: string;
+  status: 'created' | 'updated' | 'unchanged' | 'skipped';
+  reason?: string;
+}
+
+export interface SyncResult {
+  targetDir: string;
+  sourceFile: string;
+  dryRun: boolean;
+  actions: SyncFileAction[];
+}
+
+export interface McpProfileDefinition {
+  description: string;
+  servers: string[] | '*';
+}
+
+export interface McpProfilesStore {
+  version: 1;
+  activeProfile: string;
+  discoveredConfigFiles: string[];
+  snapshot: Record<string, Record<string, unknown>>;
+  profiles: Record<string, McpProfileDefinition>;
+}
+
+export interface ProfileSummary {
+  name: string;
+  description: string;
+  active: boolean;
+  serverCount: number;
+  servers: string[];
+  estimatedTokens: number;
+}
+
+export interface UseResult {
+  targetDir: string;
+  previousProfile: string;
+  activeProfile: string;
+  backupDir: string;
+  updatedFiles: string[];
+  activeServerCount: number;
+  beforeTokens: number;
+  afterTokens: number;
+  savedTokens: number;
+}
