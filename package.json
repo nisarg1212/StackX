@@ -2,7 +2,25 @@
   "name": "stackx",
   "version": "0.1.0",
   "description": "Audit, fix, and sync your AI coding configs (Cursor, Claude Code, Codex) locally.",
+  "author": "Nisarg",
   "license": "MIT",
+  "homepage": "https://stackxapp.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nisarg1212/StackX.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nisarg1212/StackX/issues"
+  },
+  "keywords": [
+    "cursor",
+    "claude-code",
+    "mcp",
+    "cursorrules",
+    "agents",
+    "tokens",
+    "cli"
+  ],
   "type": "module",
   "engines": {
     "node": ">=18.3.0"
@@ -20,7 +38,8 @@
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "dependencies": {},
   "devDependencies": {
