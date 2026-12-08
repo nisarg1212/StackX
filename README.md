@@ -1,5 +1,9 @@
 # stackx
 
+[![npm version](https://img.shields.io/npm/v/stackx?color=38bdf8&style=flat-square)](https://www.npmjs.com/package/stackx)
+[![license](https://img.shields.io/npm/l/stackx?color=34d399&style=flat-square)](LICENSE)
+[![zero telemetry](https://img.shields.io/badge/telemetry-none-10b981?style=flat-square)](#privacy--security)
+
 **Stop burning 20%+ of your context window before your first prompt.**
 
 `stackx` is a fast, 100% local CLI that audits, fixes, and syncs your AI coding configs across **Cursor**, **Claude Code**, and **Codex / AGENTS.md**.
@@ -7,6 +11,8 @@
 ```bash
 npx stackx doctor
 ```
+
+![StackX CLI Demo](assets/stackx-demo.gif)
 
 AI rule files and MCP configs silently rot over time:
 - **Token bloat:** Always-on `.cursorrules`, `CLAUDE.md`, and 6+ active MCP servers eat 30k–45k tokens per turn.
