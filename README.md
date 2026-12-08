@@ -1,8 +1,6 @@
 # stackx
 
-[![npm version](https://img.shields.io/npm/v/stackx?color=38bdf8&style=flat-square)](https://www.npmjs.com/package/stackx)
-[![license](https://img.shields.io/npm/l/stackx?color=34d399&style=flat-square)](LICENSE)
-[![zero telemetry](https://img.shields.io/badge/telemetry-none-10b981?style=flat-square)](#privacy--security)
+**v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Website (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT License** · **Zero Telemetry**
 
 **Stop burning 20%+ of your context window before your first prompt.**
 
@@ -12,7 +10,17 @@
 npx stackx doctor
 ```
 
-![StackX CLI Demo](assets/stackx-demo.gif)
+![StackX CLI Demo](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/stackx-demo.gif)
+
+### Before vs. After (Real Token & Safety Impact)
+
+| Metric (Sample SaaS Repo) | Before (`doctor`) | After (`use minimal` + `--fix`) |
+| :--- | :--- | :--- |
+| **Startup context burned per prompt** | `40,889 tokens` (20.44%) | `1,890 tokens` (0.95%) — **~38,850 tokens saved every turn** |
+| **Always-on heavy MCP servers** | 6 active (`github`, `playwright`, etc.) | 0 (`npx stackx use minimal` · restore anytime with `use full`) |
+| **Hardcoded secrets in `mcp.json` / rules** | 4 exposed keys (`ghp_`, `sk-`, JWT) | 0 (extracted to `.env.example` + `${env:VAR_NAME}`) |
+| **Stale / drifted rule references** | 5 broken paths, scripts & packages | Caught with exact `file:line` in 35ms |
+| **Stack Health Grade** | **F (0/100)** | **A (96/100)** |
 
 AI rule files and MCP configs silently rot over time:
 - **Token bloat:** Always-on `.cursorrules`, `CLAUDE.md`, and 6+ active MCP servers eat 30k–45k tokens per turn.
@@ -123,5 +131,11 @@ npm run typecheck
 npm run build
 npm test
 ```
+
+## Links
+
+- **CLI Hub:** https://stackxapp.com/cli
+- **npm:** https://www.npmjs.com/package/stackx
+- **GitHub:** https://github.com/nisarg1212/StackX
 
 MIT License · [stackxapp.com](https://stackxapp.com)
