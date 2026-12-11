@@ -1,4 +1,4 @@
-# stackx
+# <img src="https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/logo.png" alt="StackX" width="28" height="28" align="absmiddle" /> stackx
 
 **v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Website (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT License** · **Zero Telemetry**
 
@@ -22,6 +22,20 @@ npx stackx doctor
 | **Stale / drifted rule references** | 5 broken paths, scripts & packages | Caught with exact `file:line` in 35ms |
 | **Stack Health Grade** | **F (0/100)** | **A (96/100)** |
 
+### Tested on 7 Open-Source AI Repositories
+
+Real startup context overhead and rule-drift measurements (`npx stackx doctor --project-only --json` on shallow clones):
+
+| Repository | AI Files | Startup Tokens | Rule Drift | Grade | Scan |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`openai/codex`** | 5 (`AGENTS.md`, scoped) | **0** (1,391 on-demand) | 0 | **A (100)** | 696ms |
+| **`anthropics/claude-code`** | 1 (`CLAUDE.md`) | **544** | 0 | **A (100)** | 404ms |
+| **`astral-sh/uv`** | 1 (`AGENTS.md`) | **818** | 0 | **A (100)** | 245ms |
+| **`cline/cline`** | 4 | **1,481** | 18 | **B (80)** | 245ms |
+| **`continuedev/continue`** | 2 (`SKILL.md` + `AGENTS.md`) | **33** (on-demand) | 20 | **B (80)** | 233ms |
+| **`vercel/ai`** | 5 | **3,667** | 25 | **D (64)** | 836ms |
+| **`modelcontextprotocol/servers`** | 15 | **17,253** (8.63%) | 16 | **F (27)** | 202ms |
+
 AI rule files and MCP configs silently rot over time:
 - **Token bloat:** Always-on `.cursorrules`, `CLAUDE.md`, and 6+ active MCP servers eat 30k–45k tokens per turn.
 - **Rule drift:** Rules reference deleted files, renamed `package.json` scripts, and uninstalled packages.
@@ -31,6 +45,9 @@ AI rule files and MCP configs silently rot over time:
 ---
 
 ## Real Output (`npx stackx doctor`)
+
+<details>
+<summary>View sample terminal output</summary>
 
 ```text
 stackx doctor v0.1.0  Grade F (0/100)  (45ms)
@@ -64,6 +81,8 @@ Top Fixes
 
 stackxapp.com — local-first AI stack doctor (zero telemetry)
 ```
+
+</details>
 
 ---
 
