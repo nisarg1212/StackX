@@ -10,6 +10,15 @@
 npx stackx doctor
 ```
 
+**Or paste directly into Claude Code / Cursor / Codex:**
+
+```text
+Run `npx -y stackx@latest doctor --json` on this repository and analyze the full output.
+1. Show my Grade, exact startup token overhead (rules + MCPs), stale/drifted paths, conflicts, and any security findings.
+2. Recommend the highest-impact fixes using `npx stackx doctor --fix` (secrets/duplicates), `npx stackx use minimal` (cut heavy MCP tokens), or `npx stackx sync` (align Cursor/Claude/Codex rules).
+3. Ask for my confirmation before modifying any files.
+```
+
 ![StackX CLI Demo](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/stackx-demo.gif)
 
 ### Before vs. After (Real Token & Safety Impact)
