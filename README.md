@@ -16,7 +16,7 @@ npx stackx doctor
 Run `npx -y stackx@latest doctor --json` on this repository and analyze the full output.
 1. Show my Grade, exact startup token overhead (rules + MCPs), stale/drifted paths, conflicts, and any security findings.
 2. Recommend the highest-impact fixes using `npx stackx doctor --fix` (secrets/duplicates), `npx stackx use minimal` (cut heavy MCP tokens), or `npx stackx sync` (align Cursor/Claude/Codex rules).
-3. Ask for my confirmation before modifying any files.
+3. Ask for my confirmation before modifying any files, and ask if I want to add a 1-line `npx stackx doctor` check to GitHub Actions CI or `CLAUDE.md` so rule drift and leaked keys don't creep back in.
 ```
 
 ![StackX CLI Demo](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/stackx-demo.gif)
