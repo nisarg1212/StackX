@@ -35,6 +35,8 @@ Run `npx -y stackx@latest doctor --json` on this repository and analyze the full
 
 Real startup context overhead and rule-drift measurements (`npx stackx doctor --project-only --json` on shallow clones):
 
+![Startup Context Overhead Across 7 Major AI Repos](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/x-7repo-audit-card.png)
+
 | Repository | AI Files | Startup Tokens | Rule Drift | Grade | Scan |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`openai/codex`** | 5 (`AGENTS.md`, scoped) | **0** (1,391 on-demand) | 0 | **A (100)** | 696ms |
@@ -50,6 +52,19 @@ AI rule files and MCP configs silently rot over time:
 - **Rule drift:** Rules reference deleted files, renamed `package.json` scripts, and uninstalled packages.
 - **Cross-editor divergence:** Cursor, Claude Code, and `AGENTS.md` contradict each other (`npm` vs `pnpm` vs `yarn`) and duplicate blocks.
 - **Security leaks:** Hardcoded API keys in `mcp.json`, unpinned `npx -y` servers, and prompt-injection strings in third-party `SKILL.md` files.
+
+### Why `stackx`?
+
+Most tools in this space solve only one slice (just syncing rules, just linting Cursor `.mdc`, or just checking dead paths). `stackx` audits, fixes, and switches profiles across your entire local AI stack in one 35ms command:
+
+| Capability | `stackx` | Rule Syncers *(e.g. `rulesync`)* | Single-Editor Linters *(e.g. `cursor-doctor`)* | Drift-Only Checkers *(e.g. `driftlint`)* |
+| :--- | :---: | :---: | :---: | :---: |
+| **Startup MCP + rule token audit** | Yes | — | Partial | — |
+| **Dead path / script / package drift** | Yes | — | Partial | Yes |
+| **Hardcoded secrets & `SKILL.md` injection scan** | Yes | — | — | — |
+| **1-command MCP profile toggle (`use minimal`)** | Yes | — | — | — |
+| **Auto-fix (`--fix`) & cross-editor `sync`** | Yes | Sync only | — | — |
+| **Zero runtime deps · ~35ms local · no telemetry** | Yes | — | — | Yes |
 
 ---
 
