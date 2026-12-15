@@ -2,6 +2,8 @@
 
 **v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Interactive Demo (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT** · **0 runtime deps** · **Zero telemetry**
 
+[Commands](#what-it-does-4-commands) · [7-Repo Audit](#tested-on-7-open-source-ai-repositories) · [Why stackx?](#why-stackx) · [Reference](#command-reference) · [CI](#github-actions-ci) · [Privacy](#privacy--security)
+
 **Your `CLAUDE.md`, `.cursorrules`, and MCP configs silently rot.**
 Always-on MCP servers burn 20%+ of your context window before prompt #1, dead paths and deleted scripts make coding agents quietly improvise unreviewed commands, and raw API keys sneak into `mcp.json`.
 
