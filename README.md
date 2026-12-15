@@ -1,77 +1,50 @@
 # <img src="https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/logo.png" alt="StackX" width="28" height="28" align="absmiddle" /> stackx
 
-**v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Website (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT License** · **Zero Telemetry**
+**v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Interactive Demo (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT** · **0 runtime deps** · **Zero telemetry**
 
-**Stop burning 20%+ of your context window before your first prompt.**
+**Your `CLAUDE.md`, `.cursorrules`, and MCP configs silently rot.**
+Always-on MCP servers burn 20%+ of your context window before prompt #1, dead paths and deleted scripts make coding agents quietly improvise unreviewed commands, and raw API keys sneak into `mcp.json`.
 
-`stackx` is a fast, 100% local CLI that audits, fixes, and syncs your AI coding configs across **Cursor**, **Claude Code**, and **Codex / AGENTS.md**.
+`stackx` audits, fixes, and switches profiles across **Cursor**, **Claude Code**, and **Codex / `AGENTS.md`** in **~35ms** — 100% local, zero network calls.
 
 ```bash
 npx stackx doctor
 ```
 
-**Or paste directly into Claude Code / Cursor / Codex:**
+**Or paste straight into Claude Code / Cursor / Codex:**
 
 ```text
-Run `npx -y stackx@latest doctor --json` on this repository and analyze the full output.
-1. Show my Grade, exact startup token overhead (rules + MCPs), stale/drifted paths, conflicts, and any security findings.
-2. Recommend the highest-impact fixes using `npx stackx doctor --fix` (secrets/duplicates), `npx stackx use minimal` (cut heavy MCP tokens), or `npx stackx sync` (align Cursor/Claude/Codex rules).
-3. Ask for my confirmation before modifying any files, and ask if I want to add a 1-line `npx stackx doctor` check to GitHub Actions CI or `CLAUDE.md` so rule drift and leaked keys don't creep back in.
+Run `npx -y stackx@latest doctor --json` on this repository and analyze the output.
+1. Show my Grade, startup token overhead (rules + MCPs), stale/drifted paths or scripts, conflicts, and any security findings.
+2. Recommend the highest-impact fixes (`npx stackx doctor --fix`, `npx stackx use minimal`, or `npx stackx sync`).
+3. Ask for my confirmation before modifying any files, and ask if I want to add a 1-line `npx stackx doctor` check to GitHub Actions CI or `CLAUDE.md`.
 ```
 
 ![StackX CLI Demo](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/stackx-demo.gif)
 
-### Before vs. After (Real Token & Safety Impact)
+---
 
-| Metric (Sample SaaS Repo) | Before (`doctor`) | After (`use minimal` + `--fix`) |
-| :--- | :--- | :--- |
-| **Startup context burned per prompt** | `40,889 tokens` (20.44%) | `1,890 tokens` (0.95%) — **~38,850 tokens saved every turn** |
-| **Always-on heavy MCP servers** | 6 active (`github`, `playwright`, etc.) | 0 (`npx stackx use minimal` · restore anytime with `use full`) |
-| **Hardcoded secrets in `mcp.json` / rules** | 4 exposed keys (`ghp_`, `sk-`, JWT) | 0 (extracted to `.env.example` + `${env:VAR_NAME}`) |
-| **Stale / drifted rule references** | 5 broken paths, scripts & packages | Caught with exact `file:line` in 35ms |
-| **Stack Health Grade** | **F (0/100)** | **A (96/100)** |
+## What It Does (4 Commands)
 
-### Tested on 7 Open-Source AI Repositories
-
-Real startup context overhead and rule-drift measurements (`npx stackx doctor --project-only --json` on shallow clones):
-
-![Startup Context Overhead Across 7 Major AI Repos](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/x-7repo-audit-card.png)
-
-| Repository | AI Files | Startup Tokens | Rule Drift | Grade | Scan |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`openai/codex`** | 5 (`AGENTS.md`, scoped) | **0** (1,391 on-demand) | 0 | **A (100)** | 696ms |
-| **`anthropics/claude-code`** | 1 (`CLAUDE.md`) | **544** | 0 | **A (100)** | 404ms |
-| **`astral-sh/uv`** | 1 (`AGENTS.md`) | **818** | 0 | **A (100)** | 245ms |
-| **`cline/cline`** | 4 | **1,481** | 18 | **B (80)** | 245ms |
-| **`continuedev/continue`** | 2 (`SKILL.md` + `AGENTS.md`) | **33** (on-demand) | 20 | **B (80)** | 233ms |
-| **`vercel/ai`** | 5 | **3,667** | 25 | **D (64)** | 836ms |
-| **`modelcontextprotocol/servers`** | 15 | **17,253** (8.63%) | 16 | **F (27)** | 202ms |
-
-AI rule files and MCP configs silently rot over time:
-- **Token bloat:** Always-on `.cursorrules`, `CLAUDE.md`, and 6+ active MCP servers eat 30k–45k tokens per turn.
-- **Rule drift:** Rules reference deleted files, renamed `package.json` scripts, and uninstalled packages.
-- **Cross-editor divergence:** Cursor, Claude Code, and `AGENTS.md` contradict each other (`npm` vs `pnpm` vs `yarn`) and duplicate blocks.
-- **Security leaks:** Hardcoded API keys in `mcp.json`, unpinned `npx -y` servers, and prompt-injection strings in third-party `SKILL.md` files.
-
-### Why `stackx`?
-
-Most tools in this space solve only one slice (just syncing rules, just linting Cursor `.mdc`, or just checking dead paths). `stackx` audits, fixes, and switches profiles across your entire local AI stack in one 35ms command:
-
-| Capability | `stackx` | Rule Syncers *(e.g. `rulesync`)* | Single-Editor Linters *(e.g. `cursor-doctor`)* | Drift-Only Checkers *(e.g. `driftlint`)* |
-| :--- | :---: | :---: | :---: | :---: |
-| **Startup MCP + rule token audit** | Yes | — | Partial | — |
-| **Dead path / script / package drift** | Yes | — | Partial | Yes |
-| **Hardcoded secrets & `SKILL.md` injection scan** | Yes | — | — | — |
-| **1-command MCP profile toggle (`use minimal`)** | Yes | — | — | — |
-| **Auto-fix (`--fix`) & cross-editor `sync`** | Yes | Sync only | — | — |
-| **Zero runtime deps · ~35ms local · no telemetry** | Yes | — | — | Yes |
+| Command | What it solves |
+| :--- | :--- |
+| `npx stackx doctor` | Audits startup context overhead (rules + MCP schemas), dead paths/scripts/packages, cross-editor conflicts, hardcoded secrets, and `SKILL.md` prompt injections in ~35ms |
+| `npx stackx doctor --fix` | Extracts raw keys in `mcp.json`/rules into `.env.example` + `${env:VAR_NAME}` placeholders and removes duplicate rule blocks (redacted diff preview + confirmation) |
+| `npx stackx use minimal` | Snapshots active MCPs and disables heavy servers (`playwright`, `github`, etc.) in 1s — restore anytime with `npx stackx use full` |
+| `npx stackx sync` | Keeps `CLAUDE.md`, `.cursor/rules/*.mdc`, and `AGENTS.md` in sync from one source file without overwriting hand-written files |
 
 ---
 
-## Real Output (`npx stackx doctor`)
+## Tested on 7 Open-Source AI Repositories
+
+Real measurements run locally with `npx stackx doctor --project-only --json` on shallow clones:
+
+![Startup Context Overhead Across 7 Major AI Repos](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/x-7repo-audit-card.png)
+
+> **Methodology notes:** Path-scoped rules (`openai/codex`: 0 always-on / 1,391 on-demand pool) and on-demand skills (`continuedev/continue`: 33 always-on / 2,005 on-demand pool) are tracked separately from unconditional startup tokens. MCP tool-schema overhead is estimated locally from known server profiles so `doctor` stays instant without spawning untrusted servers. On monorepos (`continue`, `vercel/ai`), `v0.1.0` checks scripts against root `package.json` only.
 
 <details>
-<summary>View sample terminal output</summary>
+<summary>View sample terminal output (Before: 40,889 tokens / Grade F → After: 1,890 tokens / Grade A)</summary>
 
 ```text
 stackx doctor v0.1.0  Grade F (0/100)  (45ms)
@@ -110,45 +83,52 @@ stackxapp.com — local-first AI stack doctor (zero telemetry)
 
 ---
 
-## Commands
+## Why `stackx`?
 
-### 1. Audit your AI stack (`doctor`)
-```bash
-npx stackx doctor                  # Audit project + user (~/) configs
-npx stackx doctor --project-only   # Audit only the current repository
-npx stackx doctor --json           # Machine-readable JSON output
-```
+Most tools only handle one slice (syncing rules, linting Cursor `.mdc`, or checking paths). `stackx` covers the full local AI config stack in one zero-dependency CLI:
 
-### 2. Safe interactive auto-fix (`doctor --fix`)
-Extracts hardcoded secrets in `mcp.json` into `.env.example` + `${env:VAR_NAME}` placeholders and removes exact duplicate rule blocks — always showing a redacted diff preview and asking confirmation first:
-```bash
-npx stackx doctor --fix            # Interactive diff preview + confirmation
-npx stackx doctor --fix --dry-run  # Preview changes without writing
-npx stackx doctor --fix --yes      # Apply non-interactively
-```
+| Capability | `stackx` | Rule Syncers *(e.g. `rulesync`)* | Single-Editor Linters *(e.g. `cursor-doctor`)* | Drift-Only Checkers *(e.g. `driftlint`)* |
+| :--- | :---: | :---: | :---: | :---: |
+| **Startup MCP + rule token audit** | Yes | — | Partial | — |
+| **Dead path / script / package drift** | Yes | — | Partial | Yes |
+| **Hardcoded secrets & `SKILL.md` injection scan** | Yes | — | — | — |
+| **1-command MCP profile toggle (`use minimal`)** | Yes | — | — | — |
+| **Auto-fix (`--fix`) & cross-editor `sync`** | Yes | Sync only | — | — |
+| **0 runtime deps · ~35ms local · no telemetry** | Yes | — | — | Yes |
 
-### 3. Switch MCP profiles in 1 second (`use`)
-First run snapshots your active MCP configs into `.stackx/profiles.json` with automatic backups in `.stackx/backups/`:
+---
+
+## Command Reference
+
 ```bash
-npx stackx use --list                              # Show saved profiles & token overhead
-npx stackx use minimal                             # 0 heavy MCPs (cut 20k+ tokens/turn)
+# 1. Audit (read-only)
+npx stackx doctor                                  # Project + user (~/) configs
+npx stackx doctor --project-only                   # Current repo only
+npx stackx doctor --json                           # Machine-readable JSON
+
+# 2. Safe auto-fix (extracts hardcoded keys to .env.example, dedupes rules)
+npx stackx doctor --fix                            # Redacted diff preview + confirm
+npx stackx doctor --fix --dry-run                  # Preview only
+npx stackx doctor --fix --yes                      # Non-interactive
+
+# 3. MCP profile switching (auto-backs up to .stackx/backups/)
+npx stackx use --list                              # List profiles & token overhead
+npx stackx use minimal                             # Cut heavy MCPs (~20k-38k tok/turn)
 npx stackx use full                                # Restore all snapshotted MCPs
 npx stackx use --save backend --servers postgres,supabase
 npx stackx use backend
-```
 
-### 4. Keep Cursor, Claude Code & Codex in sync (`sync`)
-Reads your primary instruction file (`CLAUDE.md`, `.cursor/rules/*.mdc`, `AGENTS.md`, or `--from <file>`) and generates/updates counterpart files with a clear header banner:
-```bash
-npx stackx sync                    # Sync from primary source (protects hand-written files)
-npx stackx sync --from CLAUDE.md   # Explicit source file
-npx stackx sync --dry-run          # Preview without writing
-npx stackx sync --force            # Overwrite existing hand-written targets
+# 4. Cross-editor rule sync (Cursor, Claude Code, Codex / AGENTS.md)
+npx stackx sync                                    # Auto-detect primary source
+npx stackx sync --from CLAUDE.md --dry-run         # Preview sync
+npx stackx sync --force                            # Overwrite hand-written targets
 ```
 
 ---
 
 ## GitHub Actions CI
+
+Catch drifted rules and leaked keys on every PR:
 
 ```yaml
 - name: Audit AI coding configs
@@ -159,10 +139,10 @@ npx stackx sync --force            # Overwrite existing hand-written targets
 
 ## Privacy & Security
 
-- **100% local:** Scans files on your machine only.
-- **Zero telemetry, zero network calls:** Never uploads rules, prompts, or MCP configs.
-- **Zero runtime dependencies:** Single bundled ESM CLI (`< 1.5s` startup).
-- **Secrets always redacted:** Hardcoded tokens are masked (`sk-st****7890`) in terminal output, `--json` reports, and `--fix` diffs.
+- **100% local:** Reads files on your machine only — never uploads rules, prompts, or MCP configs.
+- **Zero telemetry, zero network calls:** Works completely offline once cached.
+- **Zero runtime dependencies:** Single bundled ESM CLI.
+- **Secrets always redacted:** Hardcoded tokens are masked (`sk-st****7890`) in terminal output, JSON reports, and `--fix` diffs.
 
 ---
 
@@ -170,15 +150,7 @@ npx stackx sync --force            # Overwrite existing hand-written targets
 
 ```bash
 npm install
-npm run typecheck
-npm run build
-npm test
+npm run typecheck && npm run build && npm test
 ```
 
-## Links
-
-- **CLI Hub:** https://stackxapp.com/cli
-- **npm:** https://www.npmjs.com/package/stackx
-- **GitHub:** https://github.com/nisarg1212/StackX
-
-MIT License · [stackxapp.com](https://stackxapp.com)
+[stackxapp.com/cli](https://stackxapp.com/cli) · [npm](https://www.npmjs.com/package/stackx) · [Issues](https://github.com/nisarg1212/StackX/issues) · MIT License
