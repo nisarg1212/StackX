@@ -22,6 +22,8 @@ Run `npx -y stackx@latest doctor --json` on this repository and analyze the outp
 3. Ask for my confirmation before modifying any files, and ask if I want to add a 1-line `npx stackx doctor` check to GitHub Actions CI or `CLAUDE.md`.
 ```
 
+**Or install as a Claude Code / Agent Skill:** [`skills/stackx/SKILL.md`](skills/stackx/SKILL.md) (`npx skills add nisarg1212/StackX`, or copy into `~/.claude/skills/stackx/SKILL.md`).
+
 ![StackX CLI Demo](https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/stackx-demo.gif)
 
 ---
