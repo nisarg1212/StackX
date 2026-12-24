@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build & Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+      - name: Upload built CLI for runtime smoke test
+        if: matrix.node-version == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: stackx-dist
+          path: dist/cli.js
+          retention-days: 1
+
+  runtime-smoke:
+    name: Runtime Smoke Test (Node ${{ matrix.node-version }})
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: stackx-dist
+          path: dist
+
+      - name: Verify built CLI runs on Node ${{ matrix.node-version }}
+        run: |
+          node dist/cli.js --version
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          node dist/cli.js doctor "$tmp_dir" --project-only --json | node -e "const r = JSON.parse(require('fs').readFileSync(0,'utf8')); if (r.grade !== 'A' || r.discoveredCount !== 0) process.exit(1);"

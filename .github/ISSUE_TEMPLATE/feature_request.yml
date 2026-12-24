@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an editor/MCP integration, audit check, or CLI improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        StackX aims to stay fast, 100% local, zero-telemetry, and zero-runtime-dependency. Ideas that fit that model are very welcome.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What pain point or config issue are you hitting in your workflow?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should StackX detect, output, or do? Include an example command or config snippet if helpful.
+    validations:
+      required: true
+
+  - type: input
+    id: tools
+    attributes:
+      label: Relevant editor / tool / config format (optional)
+      placeholder: "e.g., Cursor, Claude Code, Codex, Windsurf, VS Code .vscode/mcp.json"
+    validations:
+      required: false

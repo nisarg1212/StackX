@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a bug, false positive, or unexpected CLI behavior in StackX
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. For security vulnerabilities, please do **not** open a public issue — use [GitHub Security Advisories](https://github.com/nisarg1212/StackX/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Briefly describe what went wrong and what you expected instead.
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command run
+      description: Exact command and flags you ran.
+      placeholder: "npx stackx doctor --project-only"
+    validations:
+      required: true
+
+  - type: input
+    id: stackx_version
+    attributes:
+      label: StackX version
+      description: Output of `npx stackx --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: node_version
+    attributes:
+      label: Node.js version
+      description: Output of `node -v`.
+      placeholder: "v22.18.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows (PowerShell / cmd)
+        - Windows (WSL)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor_output
+    attributes:
+      label: Redacted `doctor --json` output or error logs (optional)
+      description: |
+        Run `npx stackx doctor --project-only --json` and paste the relevant output.
+        WARNING: Even though `stackx` masks detected tokens, review the output and remove any private paths, internal server names, or unredacted secrets before posting.
+      render: json
+    validations:
+      required: false
