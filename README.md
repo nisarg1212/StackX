@@ -1,6 +1,6 @@
 # <img src="https://raw.githubusercontent.com/nisarg1212/StackX/main/assets/logo.png" alt="StackX" width="28" height="28" align="absmiddle" /> stackx
 
-**v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Interactive Demo (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT** · **0 runtime deps** · **Zero telemetry**
+[![CI](https://github.com/nisarg1212/StackX/actions/workflows/ci.yml/badge.svg)](https://github.com/nisarg1212/StackX/actions/workflows/ci.yml) · **v0.1.0** · [npm](https://www.npmjs.com/package/stackx) · [Interactive Demo (stackxapp.com/cli)](https://stackxapp.com/cli) · **MIT** · **0 runtime deps** · **Zero telemetry**
 
 [Commands](#what-it-does-4-commands) · [7-Repo Audit](#tested-on-7-open-source-ai-repositories) · [Why stackx?](#why-stackx) · [Reference](#command-reference) · [CI](#github-actions-ci) · [Privacy](#privacy--security)
 
